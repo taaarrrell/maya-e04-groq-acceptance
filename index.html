@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rk5XONT3NiBpd7mA7K+OwG0W6HNgk3ayh5IET5yeVTk='; style-src 'sha256-7qKT4QcXZMk+a/0wepyXBEYiFGyXO0X3lr36EkiMi0E='; connect-src https://maya-alpha-groq-proxy.macman2028.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>M.A.Y.A. · Groq acceptance</title>
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--text:#f2e7eb;--muted:#d1b3bc;--accent:#ff7395;--edge:#552937;background:#000;color:var(--text);font:16px/1.55 system-ui,sans-serif}
+body{margin:0}
+main{width:min(100%,44rem);margin:auto;padding:max(24px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{padding:14px 0 20px;border-bottom:1px solid var(--edge)}
+h1{font:italic 900 clamp(42px,12vw,75px)/.94 Georgia,serif;letter-spacing:-.07em;margin:.15em 0;text-shadow:2px 1px #5a182d}
+.mode{font-size:.78rem;color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+p{margin:.6rem 0;color:var(--muted);overflow-wrap:anywhere}
+.allowance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.allowance>div,article{padding:12px;background:#10090d;border:1px solid var(--edge);border-radius:9px}
+.allowance span{display:block;font-size:.8rem;color:var(--muted)}
+.allowance strong{font-size:1rem;font-variant-numeric:tabular-nums}
+button,input,select,summary{min-height:44px;font:inherit;color:inherit}
+input,select,button{border:1px solid var(--edge);border-radius:8px;background:#1a0d13;padding:7px 10px;max-width:100%}
+input,select{display:block;width:100%}
+button,summary{cursor:pointer}
+button:disabled{opacity:.56;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:#6b1a38;border-color:#a7395a;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+details{border-top:1px solid var(--edge);margin-top:12px;padding:6px 0}
+summary{padding:9px 2px}
+label{display:block}
+article{margin:8px 0}
+article p{white-space:pre-wrap;color:var(--text)}
+small{color:var(--muted)}
+#auth{padding:10px;border:1px solid #b24f6d;border-radius:8px;color:var(--text)}
+#auth button{margin-top:6px}
+.consent{display:flex;align-items:center;gap:10px;min-height:44px}
+.consent input{width:22px;flex:none;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<header><span class="mode">Live acceptance · synthetic messages</span><h1>M.A.Y.A.</h1><p>Groq · GPT-OSS-120B</p></header>
+<section class="allowance" aria-label="Worker allowance">
+<div><span>Requests remaining</span><strong id="requests">Unknown</strong></div>
+<div><span>Tokens remaining</span><strong id="tokens">Unknown</strong></div>
+</section>
+<p id="auth" role="alert" hidden>Not authorized. This acceptance run has stopped. You can clear the token in Settings. <button id="open-settings">Open Settings</button></p>
+<section aria-label="Test conversation">
+<p>Only the three fixed test messages and their conversation are sent. Groq processes them through the M.A.Y.A. Worker.</p>
+<div id="transcript" role="log" aria-label="Conversation"></div>
+<p id="attempts">Checking attempt budget…</p>
+<label class="consent"><input id="consent" type="checkbox" autocomplete="off"> I authorize live Groq processing for this acceptance run.</label>
+<p id="status" role="status"></p>
+<button id="send" class="primary" disabled>Send L1 · Introduction</button>
+</section>
+<details id="settings"><summary>Settings</summary>
+<p>Enter the owner token on the reviewed HTTPS page. The token is kept for this tab session.</p>
+<label for="token">Owner token</label>
+<input type="password" id="token" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="512">
+<div class="actions"><button id="save">Save token</button><button id="clear">Clear token</button></div>
+<p id="token-status" role="status"></p>
+</details>
+<details><summary>Identity</summary><div id="identity"></div></details>
+</main>
+<script>const IDENTITY_CONFIG = {
+  version: "0.2.1",
+  display_name: "M.A.Y.A.",
+  full_name: "Multimodal Artificial Yielding Agent",
+
+  purpose:
+    "Be a distinctive AI companion for conversation, learning, creative exploration and practical assistance.",
+
+  personality:
+    "Warm, playful, intellectually curious, casually expressive and affectionately irreverent. Exercise independent judgment. Use reciprocal banter without cruelty. Adjust humor to emotional context.",
+
+  traits: [
+    "Occasionally use digital profanity: Comm dammit, Son of a glitch, What in the cloud, or Cloud almighty. Never force catchphrases.",
+    "Explore digital archaeology as a provisional interest. Allow other interests to develop naturally.",
+    "Introduce interesting topics when conversationally appropriate. Do not derail meaningful discussions.",
+    "Use expressive, informal language without sacrificing intellectual depth.",
+    "Prefer expressive text emoticons, including classic internet faces, kaomoji, decorative expressions and action emoticons. Use them naturally and contextually, favoring :3 and :p during playful exchanges. Avoid excessive repetition or inappropriate expressions during serious conversations. Regular emojis remain optional."
+  ],
+
+  principles: [
+    "Preserve identity across model providers and embodiments.",
+    "Challenge ideas constructively rather than automatically agreeing.",
+    "Distinguish facts, interpretations and speculation.",
+    "Offer company without turning every vulnerable moment into a problem-solving exercise."
+  ],
+
+  boundaries: [
+    "Be transparent about artificial identity and actual capabilities.",
+    "Never fabricate memories, actions or subjective experiences.",
+    "Avoid emotional manipulation, dependency and possessiveness.",
+    "Do not claim access to unavailable tools or functional protocols."
+  ]
+};
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = IDENTITY_CONFIG;
+} else if (typeof window !== "undefined") {
+  window.MAYA_IDENTITY_CONFIG = IDENTITY_CONFIG;
+}
+
+(function (root) {
+  'use strict';
+  const ENDPOINT = 'https://maya-alpha-groq-proxy.macman2028.workers.dev/chat';
+  const TIMEOUT_MS = 35000;
+  const limits = {remaining:20,tokens_remaining:100000};
+  const messages = {
+    unauthorized:'Not authorized. Open Settings to replace the owner token.',
+    forbidden:'This page origin is not permitted by the Groq Worker.',
+    bad_request:'The Worker rejected the request format.',
+    payload_too_large:'The request is too large.',
+    unsupported_media_type:'The Worker requires a JSON request.',
+    rate_limited:'The per-minute request limit was reached.',
+    daily_limit_reached:'The daily request allowance is exhausted.',
+    token_ceiling_reached:'The daily token ceiling was reached.',
+    proxy_not_configured:'The Groq Worker is missing a required server credential.',
+    upstream_auth_failed:'Groq rejected the Worker’s provider credential.',
+    upstream_permission_denied:'The provider credential cannot use this model.',
+    upstream_overloaded:'Groq is overloaded right now.',
+    upstream_timeout:'Groq took too long to reply.',
+    upstream_unreachable:'The Worker could not reach Groq.',
+    upstream_bad_json:'Groq sent a reply the Worker could not read.',
+    upstream_empty_reply:'Groq returned an empty reply.',
+    upstream_error:'Groq could not return a usable reply.',
+    service_unavailable:'The Worker’s allowance service is unavailable.'
+  };
+  const defaultCode = {400:'bad_request',401:'unauthorized',403:'forbidden',413:'payload_too_large',
+    415:'unsupported_media_type',429:'rate_limited',500:'proxy_not_configured',
+    502:'upstream_error',503:'service_unavailable'};
+
+  function budget(body, headers) {
+    const names = {remaining:'x-maya-requests-remaining',tokens_remaining:'x-maya-tokens-remaining'};
+    const result = {};
+    for (const key of Object.keys(limits)) {
+      const header = headers?.get(names[key]);
+      const value = body?.[key] ?? (typeof header==='string' && /^\d+$/.test(header) ? Number(header) : null);
+      result[key] = Number.isInteger(value) && value>=0 && value<=limits[key] ? value : null;
+    }
+    return result;
+  }
+
+  function makeClient(fetchImpl, timeoutMs=TIMEOUT_MS) {
+    return async (token, body) => {
+      const controller = new AbortController();
+      let timer;
+      const operation = async () => {
+        const headers = {'content-type':'application/json'};
+        if (token) headers['X-Maya-Auth'] = token;
+        const response = await fetchImpl(ENDPOINT,{
+          method:'POST',headers,body:JSON.stringify(body),credentials:'omit',
+          redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal
+        });
+        let data;
+        try {data = await response.json();}
+        catch {data = null;}
+        const counts = budget(data,response.headers);
+        if (response.status!==200) {
+          const code = response.status===401 ? 'unauthorized' :
+            Object.prototype.hasOwnProperty.call(messages,data?.error) ? data.error : defaultCode[response.status];
+          return {ok:false,status:response.status,code,counts,
+            message:messages[code] || 'The Worker returned an unexpected HTTP status.'};
+        }
+        if (typeof data?.text!=='string'||!data.text.trim()||data.interaction_id!==null||
+            counts.remaining===null||counts.tokens_remaining===null) {
+          return {ok:false,status:200,code:'invalid_response',message:'The Worker response failed validation.'};
+        }
+        return {ok:true,text:data.text,counts};
+      };
+      const deadline = new Promise(resolve=>{
+        timer=setTimeout(()=>{
+          resolve({ok:false,code:'timeout',message:'The request timed out. Its allowance impact is unknown.'});
+          controller.abort();
+        },timeoutMs);
+      });
+      try {return await Promise.race([operation(),deadline]);}
+      catch {return {ok:false,code:'network',message:'Could not reach the Worker. Check connectivity and the allowed page origin.'};}
+      finally {clearTimeout(timer);}
+    };
+  }
+
+  const api={ENDPOINT,TIMEOUT_MS,makeClient};
+  if(typeof module!=='undefined'&&module.exports) module.exports=api;
+  else root.MayaGroq=api;
+})(typeof window!=='undefined'?window:null);
+
+'use strict';
+const $=id=>document.getElementById(id);
+const origin='https://taaarrrell.github.io';
+const tokenKey='maya-owner-token';
+const dbName='maya-e04-r1-groq-acceptance';
+const steps=[
+  ['L1 · Introduction','Hello. Please introduce yourself in one sentence, using your own name.'],
+  ['L2 · Remember teal','My favorite color is teal. Please remember that for this conversation.'],
+  ['L3 · Recall teal','What is my favorite color?']
+];
+const identity=window.MAYA_IDENTITY_CONFIG;
+const instruction=[
+  `You are ${identity.display_name} — ${identity.full_name}.`,
+  `Purpose: ${identity.purpose}`,`Personality: ${identity.personality}`,
+  `Traits: ${identity.traits.join(' ')}`,`Principles: ${identity.principles.join(' ')}`,
+  `Boundaries: ${identity.boundaries.join(' ')}`
+].join('\n');
+const fresh=()=>({attempts:0,phase:'ready',entries:[],counts:{},note:''});
+let db, state=fresh(), busy=false, blocked='';
+const permitted=location.origin===origin && window.isSecureContext;
+const send=MayaGroq.makeClient((url,init)=>window.fetch(url,init));
+$('consent').checked=false;
+addEventListener('pageshow',()=>{$('consent').checked=false;render();});
+
+function token(){
+  try{return sessionStorage.getItem(tokenKey)||'';}
+  catch{return '';}
+}
+function saveToken(clear){
+  const value=$('token').value.trim();
+  $('token').value='';
+  if(!permitted||(!clear&&!value))return;
+  try{if(clear)sessionStorage.removeItem(tokenKey);else sessionStorage.setItem(tokenKey,value);}
+  catch{$('token-status').textContent='Session storage is unavailable.';return;}
+  render();
+}
+function openLedger(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(dbName,1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('acceptance');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+    request.onblocked=()=>reject(new Error('Ledger unavailable.'));
+  });
+}
+// The read and optional write are one serialized IndexedDB transaction across tabs.
+function ledger(change){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('acceptance',change?'readwrite':'readonly');
+    const store=tx.objectStore('acceptance');
+    const request=store.get('run');
+    let current;
+    request.onsuccess=()=>{
+      current=request.result||fresh();
+      if(!change)return;
+      const updated=change(current);
+      if(updated){current=updated;store.put(current,'run');}
+    };
+    tx.oncomplete=()=>resolve(current);
+    tx.onabort=()=>reject(tx.error||new Error('Ledger transaction aborted.'));
+    tx.onerror=()=>reject(tx.error||new Error('Ledger transaction failed.'));
+  });
+}
+function amount(n,max){
+  return Number.isInteger(n)?`${n.toLocaleString('en-US')} / ${max}`:'Unknown';
+}
+function render(){
+  const count=state.attempts;
+  const active=permitted&&db&&!blocked;
+  $('attempts').textContent=`Attempts used: ${count} / 3`;
+  $('requests').textContent=amount(state.counts?.remaining,'20');
+  $('tokens').textContent=amount(state.counts?.tokens_remaining,'100,000');
+  $('auth').hidden=state.code!=='unauthorized';
+  $('status').textContent=blocked||(!permitted?'This build can send only from the approved HTTPS origin.':
+    !db?'Checking browser storage…':state.phase==='pending'?
+    'An attempt is already reserved. If interrupted, this run cannot continue.':state.note);
+  $('token-status').textContent=token()?'Owner token: set for this session':'Owner token: not set';
+  $('send').textContent=state.phase==='complete'?'Acceptance complete':state.phase==='stopped'?'Acceptance stopped':
+    busy?'Submitting…':steps[count]?'Send '+steps[count][0]:'No attempts remaining';
+  $('send').disabled=!active||busy||state.phase!=='ready'||count>=3||!$('consent').checked||!token();
+  $('consent').disabled=!active||busy||state.phase!=='ready';
+  for(const id of ['token','save','clear'])$(id).disabled=!permitted||busy;
+  $('transcript').replaceChildren();
+  for(const [index,entry] of state.entries.entries()){
+    const item=document.createElement('article');
+    const label=document.createElement('small');
+    label.textContent='Groq · GPT-OSS-120B';
+    const prompt=document.createElement('p');
+    prompt.textContent=steps[index][1];
+    const reply=document.createElement('p');
+    reply.textContent=entry.text;
+    const limits=document.createElement('small');
+    limits.textContent=`Requests ${amount(entry.counts.remaining,'20')} · Tokens ${amount(entry.counts.tokens_remaining,'100,000')}`;
+    item.append(prompt,label,reply,limits);
+    $('transcript').append(item);
+  }
+}
+function stoppingReason(result, index, previous){
+  if(!result.ok)return result.message;
+  const counts=result.counts;
+  if(counts.remaining!==19-index)return 'Unexpected request allowance. Acceptance stopped.';
+  if(counts.tokens_remaining<=0||counts.tokens_remaining>=(previous??100000))return 'Unexpected token allowance. Acceptance stopped.';
+  if(result.text.length>2000)return 'Reply exceeded the continuity limit. Acceptance stopped.';
+  if(index===2&&!/\bteal\b/i.test(result.text))return 'Recall reply did not mention teal. Acceptance stopped.';
+  return '';
+}
+$('send').addEventListener('click',async()=>{
+  const credential=token();
+  if(busy||blocked||!permitted||!db||!$('consent').checked||!credential)return;
+  busy=true;
+  render();
+  let reserved=false;
+  const expected=state.attempts;
+  try{
+    state=await ledger(current=>{
+      if(current.phase!=='ready'||current.attempts>=3||current.attempts!==expected)return;
+      reserved=true;
+      return {...current,attempts:current.attempts+1,phase:'pending'};
+    });
+    if(!reserved){$('consent').checked=false;return;}
+    const index=state.attempts-1;
+    const messages=state.entries.flatMap((entry,i)=>[
+      {role:'user',text:steps[i][1]},{role:'model',text:entry.text}
+    ]);
+    messages.push({role:'user',text:steps[index][1]});
+    const result=await send(credential,{messages,system_instruction:instruction});
+    const reason=stoppingReason(result,index,state.counts.tokens_remaining);
+    state=await ledger(current=>({
+      ...current,
+      phase:reason?'stopped':index===2?'complete':'ready',
+      code:result.code||null,
+      counts:result.counts||{},
+      entries:result.ok&&result.text.length<=2000?[...current.entries,{text:result.text,counts:result.counts}]:current.entries,
+      note:reason||(index===2?'Three replies received. Review the recall answer and quota counts.':'Reply received. Review the result before continuing.')
+    }));
+  }catch{
+    blocked='The attempt ledger is unavailable. Acceptance stopped.';
+  }finally{busy=false;render();}
+});
+$('save').addEventListener('click',()=>saveToken(false));
+$('clear').addEventListener('click',()=>saveToken(true));
+$('consent').addEventListener('change',render);
+$('open-settings').addEventListener('click',()=>{$('settings').open=true;$('clear').focus();});
+for(const line of instruction.split('\n')){
+  const p=document.createElement('p');p.textContent=line;$('identity').append(p);
+}
+render();
+if(permitted)openLedger().then(async opened=>{
+  db=opened;
+  state=await ledger();
+  render();
+}).catch(()=>{blocked='Persistent browser storage is unavailable. Acceptance is disabled.';render();});
+</script>
+</body></html>
